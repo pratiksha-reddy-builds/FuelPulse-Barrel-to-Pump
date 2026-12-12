@@ -18,7 +18,10 @@ export default function Sidebar({ active, onChange }: { active: ViewKey; onChang
         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600">
           <Fuel className="h-4 w-4 text-white" />
         </div>
-        <span className="text-[15px] font-semibold tracking-tight text-slate-900">FuelPulse</span>
+        <div className="leading-tight">
+          <div className="text-[15px] font-semibold tracking-tight text-slate-900">FuelPulse</div>
+          <div className="text-[11px] font-medium text-slate-500">Barrel to Pump</div>
+        </div>
       </div>
 
       <nav className="flex-1 space-y-0.5 p-3">
