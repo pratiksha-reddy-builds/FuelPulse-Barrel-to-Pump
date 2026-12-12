@@ -265,7 +265,7 @@ export default function TripSimulatorPage() {
                     </select>
                   </label>
                   <label className="text-xs text-slate-600">Miles
-                    <input type="number" min={1} max={10000} value={customMiles} onChange={(e) => setCustomMiles(Math.max(1, Number(e.target.value)))}
+                    <input type="number" min={1} max={10000} value={customMiles} onChange={(e) => setCustomMiles(Math.min(10000, Math.max(1, Number(e.target.value))))}
                       className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-sm text-slate-900" />
                   </label>
                 </div>

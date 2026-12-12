@@ -4,13 +4,11 @@ from datetime import date
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from core import data_loader, metrics
 
 app = FastAPI(title="FuelPulse API", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"])
 
 Region = Literal["NUS", "R1X", "R30", "R50"]
 Grade = Literal["regular", "premium", "diesel"]
@@ -40,13 +38,14 @@ def regions(grade: Grade = "regular"):
 
 @app.get("/api/timeseries")
 def timeseries(
-    regions: list[Region] = Query(default=["R1X", "NUS"]),
+    regions: list[Region] = Query(default=["R1X", "NUS"], max_length=4),
     grade: Grade = "regular",
     start_date: date | None = None,
     end_date: date | None = None,
     crude_lag_weeks: int = Query(default=0, ge=0, le=6),
     focus_region: Region | None = None,
 ):
+    regions = list(dict.fromkeys(regions))
     rows = data_loader.get_timeseries(regions, grade, start_date, end_date)
     if not rows:
         raise HTTPException(404, "No data in range")
@@ -69,18 +68,18 @@ def timeseries(
 
 
 @app.get("/api/anatomy")
-def anatomy(fuel_type: FuelType = "gas", crude: Crude = "wti", year: int | None = None):
+def anatomy(fuel_type: FuelType = "gas", crude: Crude = "wti", year: int | None = Query(default=None, ge=2000, le=2100)):
     return data_loader.get_anatomy(fuel_type, crude, year)
 
 
 class TripLeg(BaseModel):
     region_code: Region
-    miles: float = Field(gt=0)
-    label: str = ""
+    miles: float = Field(gt=0, le=10_000)
+    label: str = Field(default="", max_length=100)
 
 
 class TripRequest(BaseModel):
-    legs: list[TripLeg] = Field(min_length=1)
+    legs: list[TripLeg] = Field(min_length=1, max_length=20)
     mpg: float = Field(gt=0, le=150)
     fuel_grade: Grade = "regular"
     compare_date: date | None = None
@@ -93,6 +92,8 @@ def trip_cost(req: TripRequest):
 
     def cost_on(week: date | None) -> dict:
         w = data_loader.get_week_prices(req.fuel_grade, week)
+        if w is None:
+            raise HTTPException(404, "No price data on or before compare_date")
         return {
             "week_date": w["week_date"],
             **metrics.trip_cost(legs, req.mpg, w["prices"], w["state_taxes"], federal),

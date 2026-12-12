@@ -5,6 +5,8 @@ from pathlib import Path
 
 import duckdb
 
+from core.metrics import FEDERAL_EXCISE
+
 PARQUET = Path(__file__).resolve().parents[1] / "data" / "processed" / "fuel_pulse.parquet"
 PADD_PARQUET = PARQUET.with_name("padd_prices.parquet")
 
@@ -87,8 +89,8 @@ def get_timeseries(regions: list[str], grade: str, start: date | None, end: date
 
 
 FUEL_COLUMNS = {
-    "gas": {"retail": "regular_gas", "spot": "spot_gas_gal", "state_tax": "state_tax_gas", "federal": 0.184},
-    "diesel": {"retail": "diesel_ulsd", "spot": "spot_diesel_gal", "state_tax": "state_tax_diesel", "federal": 0.244},
+    "gas": {"retail": "regular_gas", "spot": "spot_gas_gal", "state_tax": "state_tax_gas", "federal": FEDERAL_EXCISE["gas"]},
+    "diesel": {"retail": "diesel_ulsd", "spot": "spot_diesel_gal", "state_tax": "state_tax_diesel", "federal": FEDERAL_EXCISE["diesel"]},
 }
 CRUDE_COLUMNS = {"wti": "wti_crude_gal", "brent": "brent_crude_gal"}
 
@@ -122,7 +124,7 @@ def get_anatomy(fuel_type: str, crude: str, year: int | None = None) -> list[dic
     )
 
 
-def get_week_prices(grade: str, on_or_before: date | None = None) -> dict:
+def get_week_prices(grade: str, on_or_before: date | None = None) -> dict | None:
     """Prices and state taxes per region for the latest week on or before `on_or_before`."""
     col = GRADES[grade]
     tax = "state_tax_diesel" if grade == "diesel" else "state_tax_gas"
@@ -133,6 +135,8 @@ def get_week_prices(grade: str, on_or_before: date | None = None) -> dict:
         """,
         [on_or_before],
     )
+    if not rows:
+        return None
     return {
         "week_date": rows[0]["week_date"],
         "prices": {r["region_code"]: r["price"] for r in rows},

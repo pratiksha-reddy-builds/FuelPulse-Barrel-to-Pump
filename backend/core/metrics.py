@@ -3,9 +3,6 @@
 import math
 from collections.abc import Sequence
 
-GALLONS_PER_BARREL = 42.0
-
-
 def pearson(xs: Sequence[float], ys: Sequence[float]) -> float | None:
     pairs = [(x, y) for x, y in zip(xs, ys) if x is not None and y is not None]
     if len(pairs) < 3:
