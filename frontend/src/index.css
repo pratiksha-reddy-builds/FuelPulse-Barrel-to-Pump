@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-slate-50 font-sans text-slate-900 antialiased;
+  /* Every number in the app lines up in columns. */
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-slate-200/80 bg-white;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium transition-colors;
+  }
+  .chip-on {
+    @apply border-indigo-200 bg-indigo-50 text-indigo-700;
+  }
+  .chip-off {
+    @apply border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900;
+  }
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-wider text-slate-500;
+  }
+}
+
+/* Docs typography */
+.doc h2 { @apply mb-2 scroll-mt-24 text-2xl font-semibold tracking-tight text-slate-900; }
+.doc p  { @apply mb-4 leading-7 text-slate-600; }
+.doc code { @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] text-slate-800; }
+
+input[type='range'] {
+  @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200;
+}
+input[type='range']::-webkit-slider-thumb {
+  @apply h-4 w-4 appearance-none rounded-full border-2 border-white bg-indigo-600 shadow;
+  box-shadow: 0 0 0 1px rgb(79 70 229 / 0.3), 0 1px 2px rgb(15 23 42 / 0.2);
+}
+input[type='range']::-moz-range-thumb {
+  @apply h-4 w-4 rounded-full border-2 border-white bg-indigo-600;
+}
