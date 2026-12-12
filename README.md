@@ -1,28 +1,64 @@
 # FuelPulse: Barrel to Pump
 
-Interactive analytics on US retail fuel prices using public EIA data. Track weekly pump prices by region, see how much of a gallon is crude, taxes, refining and margin, and estimate trip fuel costs. Built with React, Vite, Tailwind and FastAPI.
+Interactive analytics on U.S. retail fuel prices using public EIA data. Track weekly pump prices by region, see how much of a gallon is crude, refining, distribution and taxes, and estimate trip fuel costs. Built with React, Vite, Tailwind and FastAPI.
 
-## Pages
+![FuelPulse Overview page](docs/screenshots/overview.png)
 
-- **Overview**: this week's national prices, a 12-month trend and a map of all PADD regions.
-- **Market Explorer**: regional prices against the U.S. average, and how pump prices lag crude.
-- **Pump Anatomy**: each gallon split into crude, refining, distribution and taxes, by region and month.
-- **Trip & Fleet Lab**: fuel cost for a route at this week's prices.
-- **Fuel 101**: a short guide to how fuel pricing works.
+## What it does
+
+FuelPulse follows the price of a gallon from the barrel of crude oil to the pump. Each page answers one question:
+
+| Page | Question it answers |
+|---|---|
+| **Overview** | What happened to fuel prices this week, and where is fuel cheapest? |
+| **Market Explorer** | How do regions compare, and how quickly do pump prices follow crude? |
+| **Pump Anatomy** | Where does each dollar of a gallon go: crude, refining, distribution or taxes? |
+| **Trip & Fleet Lab** | What will a route cost in fuel, today and at past prices? |
+| **Fuel 101** | What do terms like PADD, rack price and crack spread mean? |
+
+Every number is calculated from real EIA data covering January 2021 to December 2026.
+
+## Screenshots
+
+| Market Explorer | Pump Anatomy |
+|---|---|
+| ![Market Explorer](docs/screenshots/explorer.png) | ![Pump Anatomy](docs/screenshots/anatomy.png) |
+| **Trip & Fleet Lab** | **Fuel 101** |
+| ![Trip & Fleet Lab](docs/screenshots/trip.png) | ![Fuel 101](docs/screenshots/learn.png) |
+
+## A few things the data shows
+
+- **New England pays about 51¢ a gallon more than the Gulf Coast**, and 69% of that gap is distribution and marketing, not refining.
+- **"Rockets and feathers" is only partly true.** Over the last three years, New England pump prices followed falling crude more closely than rising crude at a two-week lag. The classic pattern shows up only over six years, at four to six weeks.
+- **Pump and crude price levels move together (r = 0.92), but weekly changes much less (r = 0.64).**
+- **Gulf Coast station margins went negative in five months**, when wholesale prices rose faster than pump prices.
+
+## Architecture
+
+![Architecture](docs/architecture.png)
+
+- **ETL:** `backend/scripts/prepare_data.py` reads 28 EIA spreadsheet files with pandas, lines every series up on EIA's Monday survey week, adds state and federal taxes, and writes two Parquet files.
+- **Backend:** `core/data_loader.py` queries the Parquet files with DuckDB, and `core/metrics.py` holds the maths. FastAPI exposes seven endpoints, and every input is validated.
+- **Frontend:** React 18 and TypeScript with Tailwind CSS, Recharts and d3-geo maps. In development, Vite forwards `/api` to FastAPI.
+- **No live API calls.** The data is a frozen snapshot, so pages load fast and results are repeatable.
+
+The maths and query layers don't depend on the UI, so the Week 3 AI agent can call them as tools.
 
 ## Run locally
 
-Backend (Python 3.11+):
+Requirements: Python 3.11+ and Node.js 18+. No API keys or database server are needed.
+
+Backend:
 
 ```bash
 cd backend
-python -m venv .venv
+python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/prepare_data.py   # rebuilds data/processed/*.parquet from data/raw
+.venv/bin/python scripts/prepare_data.py   # optional: rebuilds data/processed/*.parquet from data/raw
 .venv/bin/uvicorn main:app --reload --port 8000
 ```
 
-Frontend (Node 18+), in a second terminal:
+Frontend, in a second terminal:
 
 ```bash
 cd frontend
@@ -30,13 +66,32 @@ npm install
 npm run dev   # http://localhost:5173, proxies /api to port 8000
 ```
 
+API docs are at http://localhost:8000/docs while the backend runs.
+
+## Project structure
+
+```
+backend/
+  data/raw/          EIA spreadsheet downloads (.xls)
+  data/reference/    approximate state fuel taxes
+  data/processed/    Parquet files built by the ETL
+  scripts/           prepare_data.py (ETL)
+  core/              data_loader.py (DuckDB queries), metrics.py (maths)
+  main.py            FastAPI app
+frontend/src/
+  pages/             Overview, Explorer, Pump Anatomy, Trip & Fleet Lab, Fuel 101
+  components/        charts, maps, widgets, layout
+  api/client.ts      typed API client
+docs/                screenshots and architecture diagram
+```
+
 ## Data sources
 
-All price data comes from the U.S. Energy Information Administration (EIA) and is a frozen snapshot covering Jan 2021 to Dec 2026.
+All price data comes from the U.S. Energy Information Administration (EIA).
 
 | Data | EIA source | Files in `backend/data/raw/` |
 |---|---|---|
-| Retail gasoline and diesel, all PADD regions | [Gasoline and Diesel Fuel Update](https://www.eia.gov/petroleum/gasdiesel/), weekly | `EMM_*`, `EMD_*` |
+| Retail gasoline and diesel: regular and diesel for all 7 PADD regions, premium for 4 | [Gasoline and Diesel Fuel Update](https://www.eia.gov/petroleum/gasdiesel/), weekly | `EMM_*`, `EMD_*` |
 | Wholesale spot gasoline and diesel (NY Harbor, Gulf Coast, Los Angeles) | [Spot prices](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_w.htm), weekly | `EER_*` |
 | WTI and Brent crude | [Spot prices](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm), daily | `RWTCd.xls`, `RBRTEd.xls` |
 
@@ -47,3 +102,24 @@ State fuel taxes are approximate 2025 per-gallon rates compiled by hand; see [`b
 Source: U.S. Energy Information Administration (Dec 2026).
 
 EIA data is in the public domain. EIA's [Copyrights and Reuse](https://www.eia.gov/about/copyrights_reuse.php) policy states that "U.S. government publications are in the public domain and are not subject to copyright protection" and asks users to include an acknowledgment with the publication date. FuelPulse is an independent project and is not affiliated with or endorsed by EIA. It does not use the EIA logo, which is a registered trademark.
+
+### Software credits
+
+React, Vite, TypeScript, Tailwind CSS, Recharts, d3-geo, topojson-client, us-atlas, Lucide, Framer Motion, axios, FastAPI, Uvicorn, Pydantic, DuckDB, pandas, PyArrow and xlrd. Fonts: Inter and JetBrains Mono.
+
+## Limitations
+
+- The data is a snapshot to December 7, 2026. Refreshing it means downloading newer EIA files and rerunning the ETL.
+- State taxes are approximate 2025 rates held constant across all years.
+- The full cost breakdown covers four regions. The other three PADD regions have retail prices only.
+
+## Roadmap
+
+This is Week 1 of a four-week AI capstone.
+
+| Week | Milestone |
+|---|---|
+| 1 | Interactive data app (this repo) |
+| 2 | RAG analyst: answers questions from EIA's written reports, with citations |
+| 3 | AI agent: uses `data_loader.py` and `metrics.py` as tools |
+| 4 | Evaluation suite: a golden question set graded against the frozen snapshot |
