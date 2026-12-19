@@ -66,6 +66,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 SSL_CERT_FILE=<ca-bundle> .venv/bin/python scripts/fetch_docs.py [--force]
 .venv/bin/python -m rag.ingest --dry-run [--config chunks-200] [--show 3]   # no keys needed
 .venv/bin/python -m rag.ingest [--config <name>] [--rebuild]               # needs backend/.env
+.venv/bin/python -m rag.ask "question" [--trace] [--config <name>]         # needs backend/.env
 .venv/bin/python -m pytest tests -q                                        # no network
 ```
 

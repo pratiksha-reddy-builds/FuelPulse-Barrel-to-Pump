@@ -33,6 +33,20 @@ class RagConfig:
     pinecone_cloud: str = "aws"
     pinecone_region: str = "us-east-1"
     embed_batch_size: int = 64
+    # Retrieval
+    retrieve_k: int = 20  # candidates per search method per query
+    rrf_k: int = 60  # reciprocal rank fusion constant
+    metadata_boost: float = 0.004  # added to the RRF score per matching region / fuel / date
+    use_bm25: bool = True
+    # Reranking (Pinecone hosted)
+    use_rerank: bool = True
+    rerank_model: str = "bge-reranker-v2-m3"
+    rerank_top_n: int = 5
+    relevance_threshold: float = 0.15  # best rerank score below this → refuse (calibrated in Step 4)
+    # Answering
+    max_regenerations: int = 1
+    verify: bool = True
+    judge_model: str = "anthropic/claude-3.5-haiku"  # evaluation only: a different model from the generator
 
     @property
     def overlap_tokens(self) -> int:
@@ -53,6 +67,9 @@ DEFAULT = RagConfig()
 # Named variants for evaluation comparison runs (Step 4).
 CONFIGS = {
     "default": DEFAULT,
+    "dense-only": replace(DEFAULT, name="dense-only", use_bm25=False, use_rerank=False, metadata_boost=0.0, verify=False),
+    "hybrid": replace(DEFAULT, name="hybrid", use_rerank=False, verify=False),
+    "hybrid-rerank": replace(DEFAULT, name="hybrid-rerank", verify=False),
     "chunks-200": replace(DEFAULT, name="chunks-200", chunk_tokens=200),
     "chunks-600": replace(DEFAULT, name="chunks-600", chunk_tokens=600),
 }

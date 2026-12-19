@@ -167,3 +167,18 @@ def get_padd_snapshot() -> list[dict]:
         SELECT * EXCLUDE (rn) FROM ranked WHERE rn = 1 ORDER BY region_code
         """
     )
+
+
+def get_padd_timeseries(regions: list[str], grade: str, start: date | None, end: date | None) -> list[dict]:
+    """Weekly regular or diesel price for any PADD regions (incl. NUS) in a date range, long format."""
+    col = {"regular": "regular_gas", "diesel": "diesel_ulsd"}[grade]
+    return _query(
+        f"""
+        SELECT week_date, region_code, region_name, {col} AS price FROM {{padds}}
+        WHERE region_code IN (SELECT UNNEST(?::VARCHAR[]))
+          AND week_date BETWEEN COALESCE(?, DATE '1900-01-01') AND COALESCE(?, DATE '2999-12-31')
+          AND {col} IS NOT NULL
+        ORDER BY region_code, week_date
+        """,
+        [list(regions), start, end],
+    )

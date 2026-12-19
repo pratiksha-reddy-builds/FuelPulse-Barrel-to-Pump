@@ -100,3 +100,51 @@ Failures and dead ends are recorded too. This is the source for the "iterations"
   and scores sit in a narrow band (0.60–0.69), so a raw similarity score is a poor refusal
   threshold. Both support Step 3's plan: BM25 for exact terms like "$6", a date boost from the
   understood question, and a cross-encoder score for the refusal threshold.
+
+## 2026-12-19 — Step 3: the question-answering graph
+
+- Built the LangGraph flow (`rag/graph.py`, `rag/nodes/`): understand → retrieve → rerank → data
+  lookup → generate → verify, with three refusal routes (out of scope, nothing relevant, no data),
+  one rewrite on a failed check, then a low-confidence label. Public API `rag.ask()`; CLI
+  `python -m rag.ask "…" --trace`. Data lookups are fixed queries; one new function,
+  `get_padd_timeseries`, added to `core/data_loader.py` for regions outside the main dataset.
+- Retrieval: all query embeddings in one call and Pinecone searches in parallel cut retrieve from
+  1.8 s to ~0.9 s. With BM25 and the date/fuel boost, the 2022 "$6 diesel" article ranks first
+  (dense search alone ranked it second).
+- **Dead end — local reranker.** The planned cross-encoder needed PyTorch (`.venv` grew to 1.4 GB).
+  On this Mac PyTorch first tried the GPU (unsupported on this macOS), then on CPU returned NaN
+  scores for every pair. Switched to Pinecone's hosted rerank API on the existing key:
+  `bge-reranker-v2-m3` scored the right passage 0.983 vs 0.032 for the next and 0.000 for
+  unrelated text, about 0.5–0.8 s per call. PyTorch removed (`.venv` back to 460 MB).
+  `pinecone-rerank-v0` also works and is a Step 4 comparison; Cohere's model is not on the plan.
+- **Rerank scores make a usable refusal threshold**: 0–1 and well separated (0.97–0.99 for good
+  matches), unlike dense similarity (0.60–0.69 for everything). Threshold starts at 0.15; Step 4
+  calibrates it.
+- **Verification findings (iterations):**
+  1. First answers left the opening summary sentence uncited, and the LLM verifier passed it. Added
+     a code check for uncited sentences; it caught it, but the rewrite repeated it (low
+     confidence). Fixed by stating "every sentence, including the first" and adding a format example.
+  2. Verifier returned every claim; switched to returning only unsupported claims: verify fell
+     from ~4.5 s to ~1 s.
+  3. Answers added causes and rankings the sources don't state ("primarily due to", "the Gulf Coast
+     uses WTI"): real catches. Added a rule against adding causes, comparisons or rankings.
+  4. Our own rules conflicted: "say what the sources don't cover" produced sentences with no
+     citation, which then failed. Allowed one closing "The sources don't…" sentence, exempt from
+     the citation check and the verifier.
+  5. A data question ("West Coast, last three months") got padded with general background. Added
+     an intent rule: data questions answer from the data and add a document explanation only if it
+     is about the same period and region.
+  6. gpt-4o-mini sometimes listed a claim as unsupported while its reason said it was supported;
+     the verifier must now name what the claim adds.
+  7. Bug in my check: the model put "As of" on the same line as the answer, so "19" (December 19)
+     counted as an invented number. Checks now strip the "As of" text wherever it is, and answers
+     always put it on its own line.
+- Live check after the fixes (4 questions): diesel above $6 in 2022 — answered, 6/6 claims
+  supported, 8.4 s; New England vs Gulf Coast — answered, 5/5, 7.0 s; gas prices next summer —
+  refused at the understand step, 1.6 s; West Coast last three months — answered from data,
+  5/5, "the sources don't explain the change", 6.9 s. A first-time pass takes 6–8.5 s; each rewrite
+  adds 3–4 s.
+- To check in Step 4: "the Gulf Coast … keeps its prices lower" paraphrases the source's "pre-tax
+  prices" — passed by the verifier, worth a look by the stronger judge model.
+- 13 new offline graph tests with a fake LLM and fake reranker (25 tests in total): routing,
+  every refusal route, rewrite-then-pass, low confidence, number and citation checks.

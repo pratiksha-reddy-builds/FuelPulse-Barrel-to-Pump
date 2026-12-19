@@ -77,6 +77,7 @@ The RAG bot needs an OpenRouter key and a Pinecone key. Copy `backend/.env.examp
 cd backend
 .venv/bin/python -m rag.ingest --dry-run --show 3   # clean + chunk the 31 docs, no keys needed
 .venv/bin/python -m rag.ingest                      # embed and load into Pinecone
+.venv/bin/python -m rag.ask "Why did diesel prices spike in 2022?" --trace
 .venv/bin/python -m pytest tests -q
 ```
 
@@ -90,7 +91,7 @@ backend/
   data/docs/         31 EIA and FuelPulse documents for Ask FuelPulse (markdown)
   data/index/        chunks written by rag.ingest (keyword-search index)
   scripts/           prepare_data.py (ETL), fetch_docs.py (one-time EIA document fetch)
-  rag/               Ask FuelPulse: config, cleaning, ingestion
+  rag/               Ask FuelPulse: ingestion, hybrid retrieval, LangGraph flow (graph.py, nodes/), prompts
   tests/             pytest suite
   core/              data_loader.py (DuckDB queries), metrics.py (maths)
   main.py            FastAPI app
