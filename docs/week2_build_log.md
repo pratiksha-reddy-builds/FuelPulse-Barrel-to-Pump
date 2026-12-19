@@ -85,3 +85,18 @@ Failures and dead ends are recorded too. This is the source for the "iterations"
   text (`check_embedding_ctx_length=False`), the input OpenRouter's embeddings API is built for. To
   confirm on the first real run.
 - 12 pytest tests (no network): cleaning, size limits, prefixes, deterministic IDs, tags, metadata.
+
+## 2026-12-19 — Step 2: first real ingestion
+
+- Created Pinecone index `fuelpulse-docs` (1536 dims, cosine, serverless aws/us-east-1) and
+  upserted 109 chunks to namespace `docs-350`; index stats confirm 109 vectors. OpenRouter accepted
+  plain-text embedding input.
+- Dense-only smoke test, top 3:
+  - "Why did diesel prices go above $6 in 2022?" → the exact 2022 article (tie-52459) ranked 2nd
+    (0.664), behind a general explainer on diesel vs gasoline (0.687).
+  - "Why does New England pay more for gas than the Gulf Coast?" → EIA's regional-differences page
+    (0.649) and FuelPulse's price-breakdown page (0.641).
+- Learning: dense similarity alone ranks a general explainer above the specific dated event,
+  and scores sit in a narrow band (0.60–0.69), so a raw similarity score is a poor refusal
+  threshold. Both support Step 3's plan: BM25 for exact terms like "$6", a date boost from the
+  understood question, and a cross-encoder score for the refusal threshold.
