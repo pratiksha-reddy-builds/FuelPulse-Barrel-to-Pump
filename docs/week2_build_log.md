@@ -56,3 +56,32 @@ Failures and dead ends are recorded too. This is the source for the "iterations"
 - 19 Today in Energy files end with boilerplate ("Principal contributor", "Tags: …"), and some
   Energy Explained pages contain leftover infographic text ("Download image", chart labels split
   across lines). Both would pollute chunks. To fix in Step 2 cleaning, before chunking.
+
+## 2026-12-19 — Step 2: ingestion
+
+- `rag/config.py` holds every tunable; `rag/clean.py` cleans at ingest time (saved docs stay as
+  published); `rag/ingest.py` loads, chunks, tags, embeds and upserts.
+- Cleaning: removed the Today in Energy footer on 19 documents but kept its tags as metadata;
+  replaced the two "What do we pay per gallon" infographic leftovers with one sentence each
+  keeping the unambiguous figures (average price 2016–2025 and 2025). The infographic's
+  percentage shares were dropped: in the page text their order does not match their labels, so
+  they cannot be attributed to a component without guessing. Also removed "Did you know" and
+  link-list fragments, turned bold-only lines into subheadings, retitled the pump-components page,
+  and dated one undated page from its "Last updated" line.
+- Chunking: split on headings, merge sections under 80 tokens into the next, then ~350 tokens with
+  15% overlap, each chunk prefixed "title — section". Result: 109 chunks (concepts 29, markets 41,
+  methodology 39), median 215 tokens, max 366, none over 512; 23,982 tokens to embed.
+- Metadata per chunk: source, title, URL, namespace, publisher, date and year, PADD regions and
+  fuels (keyword-tagged per chunk), EIA tags, section, chunk text. 50 chunks have no region
+  (national or general text) — the region boost simply doesn't apply to them.
+- One Pinecone namespace per chunk size (`docs-350`, `docs-200`, `docs-600`) so the chunk-size
+  comparison runs share one index; chunks also written to `data/index/chunks_<size>.jsonl` for BM25.
+  Re-ingesting replaces chunks by ID and deletes IDs a shorter document no longer has.
+- Issue: Python 3.13 rejects the corporate proxy's root certificate when it is loaded from a PEM
+  bundle ("Basic Constraints of CA cert not marked critical"), which broke the tokenizer download,
+  OpenRouter and Pinecone. Fixed with `truststore`, which verifies through the macOS trust store —
+  full verification, no bundle variables.
+- LangChain's embeddings client sends token IDs rather than text by default; set it to send plain
+  text (`check_embedding_ctx_length=False`), the input OpenRouter's embeddings API is built for. To
+  confirm on the first real run.
+- 12 pytest tests (no network): cleaning, size limits, prefixes, deterministic IDs, tags, metadata.

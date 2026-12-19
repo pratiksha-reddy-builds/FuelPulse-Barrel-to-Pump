@@ -7,3 +7,13 @@ pydantic==2.10.3
 xlrd==2.0.1
 beautifulsoup4==4.12.3
 markdownify==0.14.1
+# Week 2 — Ask FuelPulse (RAG)
+langchain-openai==1.8.11
+langchain-text-splitters==1.2.0
+pinecone==11.1.0
+rank-bm25==0.2.2
+tiktoken==0.14.0
+python-frontmatter==1.3.0
+python-dotenv==1.2.4
+truststore==0.10.5
+pytest==9.2.0

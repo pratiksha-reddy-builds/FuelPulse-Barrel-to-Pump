@@ -68,6 +68,18 @@ npm run dev   # http://localhost:5173, proxies /api to port 8000
 
 API docs are at http://localhost:8000/docs while the backend runs.
 
+### Ask FuelPulse (Week 2, in progress)
+
+The RAG bot needs an OpenRouter key and a Pinecone key. Copy `backend/.env.example` to
+`backend/.env` and fill it in; keys are read only from that file.
+
+```bash
+cd backend
+.venv/bin/python -m rag.ingest --dry-run --show 3   # clean + chunk the 31 docs, no keys needed
+.venv/bin/python -m rag.ingest                      # embed and load into Pinecone
+.venv/bin/python -m pytest tests -q
+```
+
 ## Project structure
 
 ```
@@ -75,7 +87,11 @@ backend/
   data/raw/          EIA spreadsheet downloads (.xls)
   data/reference/    approximate state fuel taxes
   data/processed/    Parquet files built by the ETL
-  scripts/           prepare_data.py (ETL)
+  data/docs/         31 EIA and FuelPulse documents for Ask FuelPulse (markdown)
+  data/index/        chunks written by rag.ingest (keyword-search index)
+  scripts/           prepare_data.py (ETL), fetch_docs.py (one-time EIA document fetch)
+  rag/               Ask FuelPulse: config, cleaning, ingestion
+  tests/             pytest suite
   core/              data_loader.py (DuckDB queries), metrics.py (maths)
   main.py            FastAPI app
 frontend/src/

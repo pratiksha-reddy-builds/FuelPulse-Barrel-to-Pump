@@ -64,6 +64,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/prepare_data.py          # rebuild Parquet from data/raw
 .venv/bin/uvicorn main:app --reload --port 8000   # API on :8000, docs at /docs
 SSL_CERT_FILE=<ca-bundle> .venv/bin/python scripts/fetch_docs.py [--force]
+.venv/bin/python -m rag.ingest --dry-run [--config chunks-200] [--show 3]   # no keys needed
+.venv/bin/python -m rag.ingest [--config <name>] [--rebuild]               # needs backend/.env
+.venv/bin/python -m pytest tests -q                                        # no network
 ```
 
 Frontend (from `frontend/`):
@@ -76,7 +79,8 @@ npm run build      # production build; must pass before committing UI changes
 ```
 
 Behind a TLS-inspecting proxy, point `SSL_CERT_FILE` / `PIP_CERT` / `NODE_EXTRA_CA_CERTS`
-at the proxy's CA bundle.
+at the proxy's CA bundle. The `rag` package verifies TLS through the OS trust store
+(`truststore`), so it needs no bundle variable.
 
 ## Conventions
 
