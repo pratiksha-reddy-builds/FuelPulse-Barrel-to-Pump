@@ -37,7 +37,7 @@ event). The evaluation tests this choice against ~200- and ~600-token chunks.
 |---|---|---|
 | Question understanding | One LLM call extracts intent (explain, data, both, out of scope), regions, fuels and dates, and writes 1–3 search queries | Lets retrieval filter by date and region, and catches out-of-scope questions before retrieval |
 | Retrieval | Hybrid: dense search in Pinecone plus BM25 keyword search, merged with reciprocal rank fusion, boosted by the extracted date, region and fuel | Fuel jargon (RVP, CARB, ULSD, "Colonial") needs exact matching; "June 2022" needs the right period, not just similar wording |
-| Reranking | Local cross-encoder scores the top 20 and keeps 5 | Better precision for under a second and no API cost; its score drives the refusal threshold |
+| Reranking | Pinecone's hosted reranker (`bge-reranker-v2-m3`) scores the top 20 and keeps 5 | Better precision in about 0.5–0.8 s on the Pinecone key we already have; its 0–1 score drives the refusal threshold. (A local cross-encoder was tried first and dropped: see the build log.) |
 | Refusal (designed first) | Below the relevance threshold, or for forecasts, company prices and dates after the snapshot, the bot answers "I couldn't find this in the EIA documents FuelPulse uses" and suggests related questions | A bot that admits it can't find something is safer than one that guesses |
 | Data lookup | "What happened" questions call fixed functions in `core/data_loader.py`; numbers come from code, never from the LLM | Combines Week 1's data with Week 2's documents; removes the most common hallucination, invented numbers |
 | Generation | Every sentence cites [n] (document) or [D1] (data); no number unless it appears in a source; states the "as of" date | Makes faithfulness checkable sentence by sentence |
@@ -48,7 +48,7 @@ event). The evaluation tests this choice against ~200- and ~600-token chunks.
 
 LangChain (loaders, splitters, retrievers) · LangGraph (state graph) · OpenRouter (chat and
 embeddings) · Pinecone serverless (vector store) · `rank-bm25` (keyword search) ·
-sentence-transformers cross-encoder (reranking) · FastAPI (streaming endpoint) · React (chat panel).
+Pinecone Inference rerank (`bge-reranker-v2-m3`) · FastAPI (streaming endpoint) · React (chat panel).
 
 ## Targets and results
 

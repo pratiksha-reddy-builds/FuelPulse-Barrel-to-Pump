@@ -79,7 +79,7 @@ understand → retrieve → rerank ─┬─ (nothing relevant) → refuse ─�
    Forecasts, company prices and dates after the snapshot are `out_of_scope`.
 2. **retrieve**: hybrid — Pinecone dense search + BM25 over `chunks.jsonl`, merged with
    reciprocal rank fusion; soft metadata filters from step 1 (boost, don't exclude).
-3. **rerank**: local cross-encoder (`cross-encoder/ms-marco-MiniLM-L-6-v2`), top 20 → top 5;
+3. **rerank**: Pinecone's hosted reranker (`bge-reranker-v2-m3`, via `pc.inference.rerank`), top 20 → top 5;
    if the best score is under `RELEVANCE_THRESHOLD` and intent isn't data-only → **refuse**.
 4. **data_lookup** (intent data/both): call fixed functions from `core/data_loader.py`
    (series for a region/fuel/date range, change between dates, anatomy month). No LLM-written SQL.
