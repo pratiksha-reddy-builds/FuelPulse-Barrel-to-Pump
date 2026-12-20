@@ -35,9 +35,12 @@ class AskResult:
     citations: list[Citation] = field(default_factory=list)
     refused: bool = False
     low_confidence: bool = False
+    retrieved: list[dict] = field(default_factory=list)  # reranked passages: id, source, rerank score
+    data: list[dict] = field(default_factory=list)  # data blocks given to the generator
     suggestions: list[str] = field(default_factory=list)
     understanding: dict = field(default_factory=dict)
     trace: list[dict] = field(default_factory=list)
+    claim_notes: list[str] = field(default_factory=list)  # advisory flags from the LLM claim check
     latency_ms: int = 0
     config: str = "default"
 
@@ -51,7 +54,7 @@ def default_deps(config: RagConfig = DEFAULT) -> Deps:
 
     return Deps(
         config=config,
-        llm=llm.chat_model(),
+        llm=llm.chat_model(config.llm_model_override),
         data_lookup=data_tools.lookup,
         coverage=data_tools.coverage(),
         embedder=llm.embeddings(config),
@@ -93,10 +96,14 @@ def ask(question: str, config: RagConfig | str | None = None, deps: Deps | None 
         citations=[] if state.get("refused") else collect_citations(state["answer"], state.get("passages") or [],
                                                                     state.get("data") or []),
         refused=bool(state.get("refused")),
+        retrieved=[{"id": p["id"], "source": p["source"], "rerank": p.get("rerank")}
+                   for p in state.get("reranked") or state.get("passages") or []],
+        data=state.get("data") or [],
         low_confidence=bool(state.get("low_confidence")),
         suggestions=state.get("suggestions") or [],
         understanding=state.get("understanding") or {},
         trace=state.get("trace") or [],
+        claim_notes=state.get("claim_notes") or [],
         latency_ms=round((time.perf_counter() - t0) * 1000),
         config=config.name,
     )

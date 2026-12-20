@@ -148,3 +148,60 @@ Failures and dead ends are recorded too. This is the source for the "iterations"
   prices" — passed by the verifier, worth a look by the stronger judge model.
 - 13 new offline graph tests with a fake LLM and fake reranker (25 tests in total): routing,
   every refusal route, rewrite-then-pass, low confidence, number and citation checks.
+
+## 2026-12-19/20 — Step 4: evaluation
+
+- Golden set: 35 questions (7 concept, 6 market, 4 methodology, 4 data, 5 hybrid, 5 out of scope,
+  2 ambiguous, 2 false-premise traps), each with expected sources, a reference answer checked against
+  the document text, and expected numbers computed from the Parquet data (`eval/build_golden.py`).
+- Metrics in code (hit@5, MRR, context recall, refusals, numbers, latency, tokens) plus one judge call
+  per answered question (faithfulness, citation accuracy, relevance, correctness, context precision).
+  Judge: `anthropic/claude-haiku-5.5`, a different provider from the generator; the planned
+  `claude-3.5-haiku` no longer exists on OpenRouter. The judge counts simple arithmetic and date spans
+  worked out from the sources as supported (it was marking "about six months" between two given dates
+  as unsupported).
+- Smoke test (5 questions) v0 → v1 after three general prompt rules (the "sources don't…" sentence only
+  when something is actually missing; stay close to the source's wording; correct false premises first):
+  faithfulness 74% → 88%, low-confidence answers 2 → 0, p95 14.3 s → 11.9 s.
+- **The full set caught a router bug the smoke test could not.** The first full baseline refused 9
+  answerable questions; 8 were refused by the understand step itself: it called Colonial Pipeline,
+  hurricanes, federal tax and fuel shipping "unrelated", and treated December 7, 2026 (the last data
+  week) and Hurricane Milton (2024) as "the future". Causes: the prompt didn't say what the documents
+  cover or what today's date is. Fix: list the topics the library covers, give the snapshot date, let
+  code (not the model) judge dates, refuse only when the question itself asks for a forecast, a single
+  station or company, or something unrelated. Router check: 5/13 → 12/13 correct. The last miss, m6
+  ("how much gasoline does the East Coast get from the Gulf Coast?"), reads as a volume-data request;
+  left as a known failure rather than tuning the prompt to one question.
+- Evaluation time: the judge took ~25 s per answer when run one by one, so 9 configurations would have
+  taken ~2.5 hours. Cut scope to two runs (baseline with code metrics only, and the full system judged
+  5 answers at a time); the chunk-size and model comparisons are future work (indexes already loaded).
+- **Full run v2** (35 questions): hit@5 96%, faithfulness 96%, relevance 90%, refusals 97% (only m6),
+  numbers 65%, p50 7.0 s, **p95 17.4 s**, 9 low-confidence answers. The judge found 8 of those 9
+  answers fully faithful: the gpt-4o-mini claim check was raising false alarms, and each one cost a
+  4–10 s rewrite and a needless warning. d3 ("which region had the most expensive diesel?") put the
+  U.S. average under the West Coast's name, because the data lookup only fetched named regions.
+- Two fixes: (1) only the exact code checks (citations, numbers) trigger a rewrite; the LLM claim check
+  becomes an advisory note in the trace. (2) Questions naming no region also get every region's price
+  for the latest week, ranked.
+- **Full run v3 (final):**
+
+  | | Baseline | v2 | **v3 (final)** | Target |
+  |---|---|---|---|---|
+  | Hit@5 | 77% | 96% | **96%** | ≥ 90% ✓ |
+  | MRR | 0.74 | 0.89 | **0.89** | |
+  | Faithfulness | – | 96.1% | **94.6%** (122/129) | ≥ 95% (just under) |
+  | Relevance | – | 90% | **93%** | ≥ 90% ✓ |
+  | Correctness (1–5) | – | 4.10 | **4.28** | |
+  | Refusal accuracy | 89% | 97% | **97%** | 100% (m6) |
+  | Number accuracy | 36% | 65% | **85%** | 100% |
+  | Latency p50 / p95 | 4.2 / 5.3 s | 7.0 / 17.4 s | **6.5 / 13.9 s** | p95 < 8 s ✗ |
+  | Low-confidence answers | – | 9 | **6** | |
+
+- Trade-off made explicit: with the LLM check advisory, faithfulness slipped 1.5 points. The new
+  unsupported claims are added causes in otherwise-correct data answers (d2 "during a period of rising
+  crude oil prices", d3 "due to limited refinery capacity and high state taxes"). Relevance, correctness
+  and numbers rose, and p95 fell by 3.5 s.
+- Still open: p95 13.9 s is over the 8 s target. The remaining 6 low-confidence answers fail a code
+  check twice (e.g. a number the model computed that is not in any source), and each rewrite costs
+  4–10 s. Streaming in Step 5 shows the first words after ~3 s, which is what the user feels, but the
+  target as written is not met.

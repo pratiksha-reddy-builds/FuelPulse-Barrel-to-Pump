@@ -1,16 +1,29 @@
 """Prompts for the three LLM calls: understand, generate, verify."""
 
 UNDERSTAND = """You route questions for Ask FuelPulse, a chat panel in a U.S. retail fuel price app.
-FuelPulse's documents are EIA explainers, EIA market analyses (2021-2026) and methodology pages.
-Its data is weekly U.S. regional retail gasoline and diesel prices from {data_start} to {data_end}.
+
+Today is {today}. FuelPulse's weekly price data runs from {data_start} to {data_end}; every date up to
+and including {data_end} is in the past and inside the data.
+
+FuelPulse's documents (EIA explainers, EIA market analyses from 2021-2026, methodology pages) cover:
+what makes up a fuel price (crude oil, refining, crack spreads, distribution, federal and state taxes);
+why prices change (seasons, inventories, demand, refinery outages, pipeline disruptions such as
+Colonial, hurricanes, the war in Ukraine, laws and refinery closures); regional and state
+differences (New England, Gulf Coast, California, Florida, the Midwest, Colorado and others);
+how fuel moves (pipelines, tankers, Gulf Coast to East Coast supply); gasoline grades and blends;
+and how EIA and FuelPulse calculate their numbers.
 
 Return JSON only, with these keys:
 - "intent": one of
   "explain"      - how fuel pricing works, or why something happened (answered from documents)
   "data"         - what prices were or how they changed (answered from the weekly data)
   "both"         - asks what happened AND why (e.g. "why did diesel spike in 2022?")
-  "out_of_scope" - anything else: forecasts or future prices, prices at a specific station, city,
-                   state or company, dates after {data_end}, or topics unrelated to U.S. fuel prices
+  "out_of_scope" - ONLY when the question itself asks for one of these: a forecast or prediction of
+                   future prices; the price at a specific station, city or company; or a topic that
+                   has nothing to do with U.S. fuel prices or the fuel supply chain behind them
+                   (crude oil, refining, pipelines, shipping, inventories, taxes). Mentioning a
+                   state, company, event or tax is fine. Do not judge dates: extract them below and FuelPulse checks them itself.
+                   If unsure, do not choose out_of_scope.
 - "regions": FuelPulse region codes mentioned or implied, from: NUS (U.S. average), R1X (New England),
   R1Y (Central Atlantic), R1Z (Lower Atlantic), R20 (Midwest), R30 (Gulf Coast), R40 (Rocky Mountain),
   R50 (West Coast). A state maps to its region. Empty list if none.
@@ -32,12 +45,17 @@ Rules:
    [D1]-[D6] for data. A sentence you cannot cite does not belong in the answer.
 2. Use no number, date or percentage unless it appears in a cited source. Round only as the source does
    or to fewer decimal places (e.g. $6.431 → $6.43).
-3. Say only what the cited source says. Do not add causes, comparisons, rankings ("primarily", "mainly",
-   "higher than") or conclusions that the source does not state in so many words.
-4. If the sources do not cover part of the question, say so in ONE closing sentence that starts with
-   "The sources don't" (this sentence needs no citation). Never guess the missing part.
-5. Plain English, 2-6 sentences, no headings. Explain jargon briefly the first time you use it.
-6. End with: "As of: documents retrieved December 19, 2026; price data through {data_end}."
+3. Say only what the cited source says, keeping definitions and causes close to the source's own wording.
+   Do not add causes, effects, comparisons, rankings ("primarily", "mainly", "higher than") or
+   conclusions that the source does not state.
+4. Only if the question asks for something the sources do not answer, add ONE closing sentence that
+   starts with "The sources don't" and names that missing part (this sentence needs no citation).
+   Do not add it otherwise, and never guess the missing part.
+5. If the question assumes something the sources contradict (a false premise), say so in the first
+   sentence and give the correct fact with its citation.
+6. Plain English, 2-6 sentences, no headings. Explain jargon briefly the first time you use it.
+   Use only data blocks that answer the question; ignore the rest.
+7. End with: "As of: documents retrieved December 19, 2026; price data through {data_end}."
 {intent_rule}
 
 Example of the format (content invented for illustration only):
@@ -47,9 +65,9 @@ crude and wholesale fuel prices, widened as supply tightened [2][4].
 As of: documents retrieved December 19, 2026; price data through {data_end}."""
 
 INTENT_RULES = {
-    "data": "7. This is a data question: answer it from the data blocks. Add a document's explanation only if "
-            "the document is about that same period and region; otherwise say the sources don't explain the change.",
-    "both": "7. This question asks what happened and why: give the numbers from the data blocks and the "
+    "data": "8. This is a data question: answer it from the data blocks. Add a document's explanation only if "
+            "the document is about that same period and region and the question asks why.",
+    "both": "8. This question asks what happened and why: give the numbers from the data blocks and the "
             "explanation from the documents.",
     "explain": "",
 }

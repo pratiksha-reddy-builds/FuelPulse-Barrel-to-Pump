@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 .env
 *.tsbuildinfo
+
+# evaluation run logs (reports are kept)
+backend/eval/reports/logs/

@@ -33,6 +33,9 @@ def _usd(x: float) -> str:
 
 def price_block(region: str, grade: str, rows: list[dict]) -> str:
     start, end = rows[0], rows[-1]
+    if len(rows) == 1:
+        return (f"{REGION_NAMES[region]}, {GRADE_LABEL[grade]}, weekly retail price: "
+                f"{_usd(end['price'])}/gal in the week of {end['week_date']:%B %-d, %Y}.")
     hi = max(rows, key=lambda r: r["price"])
     lo = min(rows, key=lambda r: r["price"])
     change = end["price"] - start["price"]
@@ -65,13 +68,25 @@ def breakdown_block(region: str, fuel: str, lo: date, hi: date) -> str | None:
     )
 
 
+def all_regions_block(grade: str, lo: date, hi: date) -> str | None:
+    """Every region's price for the last week in range, highest first: answers 'which region…' questions."""
+    rows = data_loader.get_padd_timeseries(list(REGION_NAMES), grade, max(lo, hi - timedelta(days=13)), hi)
+    if not rows:
+        return None
+    week = max(r["week_date"] for r in rows)
+    latest = sorted((r for r in rows if r["week_date"] == week), key=lambda r: r["price"], reverse=True)
+    ranked = "; ".join(f"{REGION_NAMES[r['region_code']]} {_usd(r['price'])}" for r in latest)
+    return f"All regions, {GRADE_LABEL[grade]}, weekly retail price in the week of {week:%B %-d, %Y}, highest to lowest: {ranked}."
+
+
 def lookup(understanding: dict) -> list[dict]:
     """Data blocks [{id: 'D1', text}] for the question's regions, fuels and dates (max 6)."""
     first, last = coverage()
     lo, hi = _range(understanding, first, last)
     if lo > hi:
         return []
-    regions = [r for r in (understanding.get("regions") or []) if r in REGION_NAMES][:3] or ["NUS"]
+    named = [r for r in (understanding.get("regions") or []) if r in REGION_NAMES][:3]
+    regions = named or ["NUS"]
     fuels = [f for f in (understanding.get("fuels") or []) if f in GRADE_FOR_FUEL] or ["gasoline"]
     texts = []
     for fuel in fuels[:2]:
@@ -81,6 +96,10 @@ def lookup(understanding: dict) -> list[dict]:
             series = [r for r in rows if r["region_code"] == region]
             if series:
                 texts.append(price_block(region, grade, series))
+        if not named:
+            block = all_regions_block(grade, lo, hi)
+            if block:
+                texts.append(block)
         if understanding.get("wants_breakdown"):
             for region in [r for r in regions if r in BREAKDOWN_REGIONS]:
                 block = breakdown_block(region, fuel, lo, hi)

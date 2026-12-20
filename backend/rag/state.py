@@ -13,10 +13,12 @@ class AskState(TypedDict, total=False):
     question: str
     understanding: dict
     candidates: list[dict]  # fused hybrid results (up to 20)
-    passages: list[dict]  # reranked top N, numbered [1]..[N] in the prompt
+    reranked: list[dict]  # reranked top N, before the relevance threshold (for retrieval metrics)
+    passages: list[dict]  # passages given to the generator, numbered [1]..[N] in the prompt
     data: list[dict]  # data blocks [D1]..
     answer: str
-    problems: list[str]  # verification failures fed back to the regeneration
+    problems: list[str]  # code-check failures (citations, numbers): trigger one rewrite
+    claim_notes: list[str]  # LLM claim-check flags: advisory, shown in the trace
     retries: int
     low_confidence: bool
     refused: bool

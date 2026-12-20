@@ -18,11 +18,13 @@ def rerank_node(state: AskState, deps: Deps) -> dict:
     best = passages[0]["rerank"] if passages and passages[0]["rerank"] is not None else None
     summary = f"kept {len(passages)}" + (f"; best score {best:.2f} (threshold {deps.config.relevance_threshold})"
                                          if best is not None else "; reranking off")
-    return {"passages": passages, "trace": t.entry(summary, top=[p["id"] for p in passages])}
+    return {"reranked": passages, "passages": passages, "trace": t.entry(summary, top=[p["id"] for p in passages])}
 
 
 def data_lookup(state: AskState, deps: Deps) -> dict:
     t = Timer("data_lookup")
+    if not deps.config.use_data:
+        return {"data": [], "trace": t.entry("skipped (data lookup off)")}
     if state["understanding"]["intent"] not in ("data", "both"):
         return {"data": [], "trace": t.entry("skipped (explain question)")}
     blocks = deps.data_lookup(state["understanding"])

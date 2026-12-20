@@ -98,11 +98,12 @@ def test_fails_twice_then_low_confidence():
     assert llm.calls.count("generate") == 2  # one rewrite only
 
 
-def test_llm_flagged_claim_triggers_rewrite():
+def test_llm_flagged_claim_is_advisory_only():
     flagged = json.dumps({"claims_checked": 1, "unsupported": [{"claim": "x", "added": "a cause"}]})
-    llm = FakeLLM(understanding("explain"), generate=[GOOD, GOOD], verify=[flagged, VERIFIED])
+    llm = FakeLLM(understanding("explain"), generate=[GOOD], verify=[flagged])
     r = ask("Why did diesel rise?", deps=deps(llm, rerank_score=0.9))
-    assert not r.low_confidence and llm.calls.count("generate") == 2
+    assert not r.low_confidence and llm.calls.count("generate") == 1  # no rewrite on an LLM-only flag
+    assert r.claim_notes and "a cause" in r.claim_notes[0]
 
 
 def test_data_question_cites_data_block():
@@ -137,3 +138,10 @@ def test_number_check_allows_rounding_but_not_new_numbers():
 def test_citation_check_exemptions():
     text = f"Prices rose [1]. Then they fell. The sources don't say why. {AS_OF}"
     assert uncited_sentences(text) == ["Then they fell."]
+
+
+def test_all_regions_block_ranks_regions():
+    from rag.data_tools import lookup
+    blocks = lookup({"regions": [], "fuels": ["diesel"], "date_from": "2026-12-07", "date_to": "2026-12-07"})
+    ranked = next(b["text"] for b in blocks if b["text"].startswith("All regions"))
+    assert "December 7, 2026" in ranked and ranked.index("West Coast $6.258") < ranked.index("Gulf Coast $4.943")

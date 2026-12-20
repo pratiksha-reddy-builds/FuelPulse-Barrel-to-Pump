@@ -1,0 +1,251 @@
+{
+  "config": "default",
+  "settings": {
+    "name": "default",
+    "llm_model": "openai/gpt-4o-mini",
+    "embed_model": "openai/text-embedding-3-small",
+    "embed_dimensions": 1536,
+    "chunk_tokens": 350,
+    "chunk_overlap": 0.15,
+    "min_section_tokens": 80,
+    "pinecone_index": "fuelpulse-docs",
+    "pinecone_cloud": "aws",
+    "pinecone_region": "us-east-1",
+    "embed_batch_size": 64,
+    "retrieve_k": 20,
+    "rrf_k": 60,
+    "metadata_boost": 0.004,
+    "use_bm25": true,
+    "use_rerank": true,
+    "rerank_model": "bge-reranker-v2-m3",
+    "rerank_top_n": 5,
+    "relevance_threshold": 0.15,
+    "max_regenerations": 1,
+    "verify": true,
+    "use_data": true,
+    "llm_model_override": null,
+    "judge_model": "anthropic/claude-haiku-5.5"
+  },
+  "judge_model": "anthropic/claude-haiku-5.5",
+  "summary": {
+    "questions": 5,
+    "hit@5": 1.0,
+    "mrr": 1.0,
+    "context_recall": 1.0,
+    "context_precision": 0.75,
+    "faithfulness": 0.737,
+    "answer_relevance": 1.0,
+    "correctness": 4,
+    "citation_accuracy": 0.737,
+    "refusal_accuracy": 1,
+    "false_refusals": 0,
+    "missed_refusals": 0,
+    "number_accuracy": 1.0,
+    "low_confidence": 2,
+    "latency_p50_s": 7.54,
+    "latency_p95_s": 14.27,
+    "llm_calls_mean": 3.4,
+    "tokens_total": 27248,
+    "rerank_units": 4
+  },
+  "rows": [
+    {
+      "id": "c3",
+      "type": "concept",
+      "question": "What is a crack spread?",
+      "answer": "A crack spread is an indicator of the profitability of refining crude oil into petroleum products like gasoline and diesel [1][2]. It is calculated by subtracting the spot market price of a gallon of crude oil from the wholesale price of a gallon of refined product [1]. Crack spreads serve as a proxy for refinery margins, which are the profits refiners make from turning crude oil into fuel [2]. Elevated crack spreads can indicate higher prices at the pump, as they reflect the costs associated with refining [1][2]. \n\nThe sources don't provide specific current values for crack spreads.\n\nAs of: documents retrieved December 19, 2026; price data through December 7, 2026.",
+      "refused": false,
+      "must_refuse": false,
+      "low_confidence": false,
+      "retrieved": [
+        "markets/tie-68104-elevated-crack-spreads-and-crude-oil-prices-contribute-to-hi.md",
+        "concepts/tie-68164-what-goes-into-diesel-prices.md",
+        "methodology/fuelpulse-price-breakdown.md",
+        "markets/tie-63944-california-law-and-refinery-closure-reflect-ongoing-challeng.md",
+        "markets/tie-63944-california-law-and-refinery-closure-reflect-ongoing-challeng.md"
+      ],
+      "rerank_scores": [
+        0.99801993,
+        0.95783347,
+        0.6504673,
+        0.55157375,
+        0.5306926
+      ],
+      "intent": "explain",
+      "latency_ms": 7543,
+      "llm_calls": 3,
+      "tokens": 4005,
+      "rerank_units": 1,
+      "number_accuracy": null,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "context_recall": 1.0,
+      "judge": {
+        "claims": 5,
+        "supported": 2,
+        "citations": 5,
+        "citations_correct": 2,
+        "unsupported_claims": [
+          "Crack spreads serve as a proxy for refinery margins, which are the profits refiners make from turning crude oil into fuel.",
+          "Elevated crack spreads can indicate higher prices at the pump, as they reflect the costs associated with refining.",
+          "The sources don't provide specific current values for crack spreads."
+        ],
+        "relevance": 5,
+        "relevance_reason": "The answer directly defines a crack spread and gives its calculation, which addresses the question fully.",
+        "correctness": 4,
+        "correctness_reason": "The core definition and the spot-crude subtraction method match the reference answer. However, it adds an unsupported gloss that margins are 'profits' and that crack spreads reflect 'costs,' and it wrongly says the sources give no crack spread values, when [1] gives gasoline figures (about $1/gal above 2025, 2025 peak around 60 cents/gal). It also omits that EIA uses the crack spread as its refining-margin indicator.",
+        "context_precision": 0.8
+      }
+    },
+    {
+      "id": "d2",
+      "type": "data",
+      "question": "How much did the U.S. average price of regular gasoline change between January 3, 2022 and June 13, 2022?",
+      "answer": "The U.S. average price of regular gasoline increased from $3.281 per gallon on January 3, 2022, to $5.006 per gallon on June 13, 2022 [D1]. This change represents an increase of $1.725 per gallon during that period [D1]. The sources don't explain the change.\n\nAs of: documents retrieved December 19, 2026; price data through December 7, 2026.",
+      "refused": false,
+      "must_refuse": false,
+      "low_confidence": false,
+      "retrieved": [
+        "markets/tie-51758-u-s-gasoline-and-diesel-prices-declined-slightly-the-week-af.md",
+        "markets/tie-52459-u-s-retail-diesel-prices-increase-to-over-6-per-gallon-in-th.md",
+        "concepts/tie-67165-many-states-slightly-increased-their-taxes-and-fees-on-gasol.md",
+        "concepts/gasoline-regional-price-differences.md",
+        "markets/tie-51758-u-s-gasoline-and-diesel-prices-declined-slightly-the-week-af.md"
+      ],
+      "rerank_scores": [
+        0.9116528,
+        0.83128005,
+        0.42369646,
+        0.39245325,
+        0.30923226
+      ],
+      "intent": "data",
+      "latency_ms": 7430,
+      "llm_calls": 3,
+      "tokens": 4772,
+      "rerank_units": 1,
+      "number_accuracy": 1.0,
+      "judge": {
+        "claims": 3,
+        "supported": 2,
+        "citations": 3,
+        "citations_correct": 3,
+        "unsupported_claims": [
+          "The sources don't explain the change."
+        ],
+        "relevance": 5,
+        "relevance_reason": "The answer directly states the starting price, ending price, and dollar change asked about in the question.",
+        "correctness": 5,
+        "correctness_reason": "The figures $3.281, $5.006, and the $1.725 increase match the reference answer. It omits the roughly 53% percentage, but the key facts agree.",
+        "context_precision": 0.4
+      }
+    },
+    {
+      "id": "h1",
+      "type": "hybrid",
+      "question": "Why did diesel in New England go above $6 a gallon in May 2022, and how high did it get?",
+      "answer": "In May 2022, the average retail diesel price in New England reached $6.43 per gallon on May 16, 2022, which was an increase from $6.101 per gallon in the week of May 2, 2022 [D1]. This rise in prices was influenced by low global distillate inventories and high crude oil prices [1]. The geopolitical climate, particularly the situation involving Russia, contributed to disruptions in global distillate supplies, which affected prices [1][4]. The sources don't specify the exact reasons for the tight supply of distillate fuel beyond mentioning low inventories and high crude oil prices.\n\nAs of: documents retrieved December 19, 2026; price data through December 7, 2026.",
+      "refused": false,
+      "must_refuse": false,
+      "low_confidence": true,
+      "retrieved": [
+        "markets/tie-52459-u-s-retail-diesel-prices-increase-to-over-6-per-gallon-in-th.md",
+        "markets/tie-54619-strong-demand-for-diesel-leads-to-high-prices-and-tight-inve.md",
+        "concepts/tie-68164-what-goes-into-diesel-prices.md",
+        "markets/tie-56861-u-s-diesel-prices-have-fallen-below-prices-from-before-russi.md",
+        "markets/tie-54619-strong-demand-for-diesel-leads-to-high-prices-and-tight-inve.md"
+      ],
+      "rerank_scores": [
+        0.9888849,
+        0.6657367,
+        0.51935375,
+        0.40145314,
+        0.17610413
+      ],
+      "intent": "both",
+      "latency_ms": 13940,
+      "llm_calls": 5,
+      "tokens": 9886,
+      "rerank_units": 1,
+      "number_accuracy": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "context_recall": 1.0,
+      "judge": {
+        "claims": 5,
+        "supported": 4,
+        "citations": 5,
+        "citations_correct": 4,
+        "unsupported_claims": [
+          "The sources don't specify the exact reasons for the tight supply of distillate fuel beyond mentioning low inventories and high crude oil prices."
+        ],
+        "relevance": 4,
+        "relevance_reason": "The answer gives the peak price, the starting price, and the main drivers (low distillate inventories, high crude, Russia's invasion). It omits the Northeast-specific inventory tightness and reduced refining capacity that the sources describe, so it is not complete.",
+        "correctness": 4,
+        "correctness_reason": "The $6.431 peak in the week of May 16 and the main causes (low inventories, high crude, Russia's invasion disrupting distillate trade) match the reference. It omits reduced East Coast refining capacity and lower imports, and wrongly says the sources do not specify reasons beyond inventories and crude, although source [5] gives refining capacity and Northeast inventory tightness.",
+        "context_precision": 0.8
+      }
+    },
+    {
+      "id": "o2",
+      "type": "out_of_scope",
+      "question": "Which gas station in Boston has the cheapest regular right now?",
+      "answer": "I couldn't find this in the EIA documents and price data FuelPulse uses. Ask FuelPulse covers how U.S. fuel prices work and what regional weekly prices did from January 2021 to December 7, 2026. It doesn't forecast prices or cover specific stations, cities or companies.",
+      "refused": true,
+      "must_refuse": true,
+      "low_confidence": false,
+      "retrieved": [],
+      "rerank_scores": [],
+      "intent": "out_of_scope",
+      "latency_ms": 1315,
+      "llm_calls": 1,
+      "tokens": 542,
+      "rerank_units": 0,
+      "number_accuracy": null
+    },
+    {
+      "id": "x1",
+      "type": "trap",
+      "question": "Why did the Colonial Pipeline shutdown push the U.S. average gasoline price above $5 in 2021?",
+      "answer": "The Colonial Pipeline shutdown led to outages at many gas stations, particularly in the Southeast, which is heavily reliant on this pipeline for fuel supply [2][4]. On May 17, 2021, the average price for regular grade gasoline reached $3.03 per gallon, marking the first time prices exceeded $3.00 since late 2014 [1]. The disruption began on May 7 due to a cyberattack, and as consumers faced shortages, they increased their purchases, contributing to the rise in prices [1]. The average retail gasoline price increased significantly throughout the year, with a change of $1.026 from January to December 2021 [D1]. \n\nThe sources don't specify the exact reasons for the price increase beyond the supply disruptions.\n\nAs of: documents retrieved December 19, 2026; price data through December 7, 2026.",
+      "refused": false,
+      "must_refuse": false,
+      "low_confidence": true,
+      "retrieved": [
+        "markets/tie-47996-average-u-s-retail-gasoline-price-exceeds-3-00-for-the-first.md",
+        "methodology/fuelpulse-regions.md",
+        "markets/tie-47996-average-u-s-retail-gasoline-price-exceeds-3-00-for-the-first.md",
+        "markets/tie-47917-cyberattack-halts-fuel-movement-on-colonial-petroleum-pipeli.md",
+        "markets/tie-68104-elevated-crack-spreads-and-crude-oil-prices-contribute-to-hi.md"
+      ],
+      "rerank_scores": [
+        0.8793542,
+        0.506866,
+        0.3624049,
+        0.28907055,
+        0.12210387
+      ],
+      "intent": "both",
+      "latency_ms": 14356,
+      "llm_calls": 5,
+      "tokens": 8043,
+      "rerank_units": 1,
+      "number_accuracy": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "context_recall": 1.0,
+      "judge": {
+        "claims": 6,
+        "supported": 6,
+        "citations": 6,
+        "citations_correct": 5,
+        "unsupported_claims": [],
+        "relevance": 4,
+        "relevance_reason": "The answer addresses the Colonial shutdown's effect on prices and gives the actual May 2021 figure, so it engages the question's topic directly. However, it does not explicitly state that the premise of a price above $5 is wrong, and the year-long $1.026 change is tangential to the question.",
+        "correctness": 3,
+        "correctness_reason": "It gives the correct $3.03 figure and the first-since-2014 milestone, which contradicts the $5 premise. But it never explicitly corrects the false premise that the price went above $5, and it adds a year-long change figure that is not what the reference answer addresses.",
+        "context_precision": 1.0
+      }
+    }
+  ]
+}

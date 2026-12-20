@@ -46,7 +46,9 @@ class RagConfig:
     # Answering
     max_regenerations: int = 1
     verify: bool = True
-    judge_model: str = "anthropic/claude-3.5-haiku"  # evaluation only: a different model from the generator
+    use_data: bool = True  # data lookups for "what happened" questions
+    llm_model_override: str | None = None  # model comparison runs; otherwise LLM_MODEL from .env
+    judge_model: str = "anthropic/claude-haiku-5.5"  # evaluation only: a different model from the generator
 
     @property
     def overlap_tokens(self) -> int:
@@ -67,9 +69,17 @@ DEFAULT = RagConfig()
 # Named variants for evaluation comparison runs (Step 4).
 CONFIGS = {
     "default": DEFAULT,
-    "dense-only": replace(DEFAULT, name="dense-only", use_bm25=False, use_rerank=False, metadata_boost=0.0, verify=False),
-    "hybrid": replace(DEFAULT, name="hybrid", use_rerank=False, verify=False),
-    "hybrid-rerank": replace(DEFAULT, name="hybrid-rerank", verify=False),
+    # Ablation ladder: each adds one layer; "default" is the full system.
+    "baseline": replace(DEFAULT, name="baseline", use_bm25=False, use_rerank=False, metadata_boost=0.0,
+                        verify=False, use_data=False),
+    "hybrid": replace(DEFAULT, name="hybrid", use_rerank=False, verify=False, use_data=False),
+    "hybrid-rerank": replace(DEFAULT, name="hybrid-rerank", verify=False, use_data=False),
+    # Generator comparison: same system, different chat model (understand, generate, verify).
+    "model-gemini-2.5-flash-lite": replace(DEFAULT, name="model-gemini-2.5-flash-lite",
+                                           llm_model_override="google/gemini-2.5-flash-lite"),
+    "model-gpt-4.1-mini": replace(DEFAULT, name="model-gpt-4.1-mini", llm_model_override="openai/gpt-4.1-mini"),
+    "model-llama-3.3-70b": replace(DEFAULT, name="model-llama-3.3-70b",
+                                   llm_model_override="meta-llama/llama-3.3-70b-instruct"),
     "chunks-200": replace(DEFAULT, name="chunks-200", chunk_tokens=200),
     "chunks-600": replace(DEFAULT, name="chunks-600", chunk_tokens=600),
 }

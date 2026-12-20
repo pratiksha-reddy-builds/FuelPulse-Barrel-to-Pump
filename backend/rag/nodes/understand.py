@@ -2,6 +2,8 @@ import json
 from datetime import date
 
 from rag.prompts import UNDERSTAND
+
+SNAPSHOT_DATE = "December 19, 2026"  # when the documents were retrieved; the app's "today"
 from rag.state import AskState, Deps, Timer
 
 INTENTS = {"explain", "data", "both", "out_of_scope"}
@@ -43,7 +45,7 @@ def parse_understanding(raw: str, question: str, data_end: date) -> dict:
 def understand(state: AskState, deps: Deps) -> dict:
     t = Timer("understand")
     start, end = deps.coverage
-    prompt = UNDERSTAND.format(question=state["question"], data_start=start, data_end=end)
+    prompt = UNDERSTAND.format(question=state["question"], data_start=start, data_end=end, today=SNAPSHOT_DATE)
     raw = deps.llm.invoke([("user", prompt)], response_format={"type": "json_object"}).content
     u = parse_understanding(raw, state["question"], end)
     summary = f"intent={u['intent']}; regions={u['regions'] or '-'}; fuels={u['fuels'] or '-'}; " \
