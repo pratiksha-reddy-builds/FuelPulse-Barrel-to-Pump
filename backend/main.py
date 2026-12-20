@@ -1,6 +1,7 @@
 """FuelPulse API. Run: uvicorn main:app --reload --port 8000"""
 
 import json
+import logging
 import os
 import time
 from datetime import date
@@ -11,6 +12,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from core import data_loader, metrics
+
+logger = logging.getLogger("fuelpulse.ask")
 
 app = FastAPI(title="FuelPulse API", version="0.1.0")
 
@@ -149,8 +152,9 @@ def _live_stream(question: str):
     try:
         for kind, payload in ask_stream(question):
             yield _sse(kind, payload.to_dict() if kind == "answer" else payload)
-    except Exception as e:  # surface failures to the chat panel instead of a dropped connection
-        yield _sse("error", {"message": f"{type(e).__name__}: {e}"[:300]})
+    except Exception:  # details go to the server log only; the browser gets a generic message
+        logger.exception("Ask FuelPulse failed for a question")
+        yield _sse("error", {"message": "Ask FuelPulse couldn't answer that right now. Please try again in a moment."})
 
 
 @app.post("/api/ask")

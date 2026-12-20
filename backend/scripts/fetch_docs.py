@@ -6,7 +6,9 @@ article body, and saves each as markdown with source metadata in front matter:
     backend/data/docs/<namespace>/<slug>.md
 
 Usage (from backend/):
-    SSL_CERT_FILE=$HOME/.zscaler_certifi_bundle.pem .venv/bin/python scripts/fetch_docs.py [--force]
+    .venv/bin/python scripts/fetch_docs.py [--force]
+
+Behind a TLS-inspecting proxy, set SSL_CERT_FILE=<path to the proxy's CA bundle>.
 """
 
 from __future__ import annotations

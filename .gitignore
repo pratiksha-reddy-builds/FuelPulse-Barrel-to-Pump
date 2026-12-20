@@ -9,3 +9,11 @@ __pycache__/
 
 # evaluation run logs (reports are kept)
 backend/eval/reports/logs/
+
+# certificates and private keys never belong in the repo
+*.pem
+*.crt
+*.cer
+*.key
+*.p12
+*.pfx

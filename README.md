@@ -83,6 +83,10 @@ cd backend && ASK_MOCK=1 .venv/bin/uvicorn main:app --reload --port 8000
 **Live mode** needs an OpenRouter key and a Pinecone key. Copy `backend/.env.example` to
 `backend/.env` and fill it in; keys are read only from that file.
 
+> **Run it locally only.** `/api/ask` has no login or rate limit, and every live question spends
+> OpenRouter and Pinecone credits. uvicorn listens on 127.0.0.1 by default; don't expose it
+> publicly (e.g. `--host 0.0.0.0` or a deployment) without adding authentication and rate limiting.
+
 ```bash
 cd backend
 .venv/bin/python -m rag.ingest --dry-run --show 3   # clean + chunk the 31 docs, no keys needed

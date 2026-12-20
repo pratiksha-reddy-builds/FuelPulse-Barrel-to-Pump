@@ -37,3 +37,17 @@ def test_mock_refusal_question(monkeypatch):
 
 def test_rejects_empty_question():
     assert TestClient(main.app).post("/api/ask", json={"question": ""}).status_code == 422
+
+
+def test_live_errors_do_not_leak_details(monkeypatch):
+    import rag.ask
+
+    def boom(question):
+        raise RuntimeError("Error code: 401 - API key expired sk-or-v1-secret")
+        yield  # pragma: no cover
+
+    monkeypatch.delenv("ASK_MOCK", raising=False)
+    monkeypatch.setattr(rag.ask, "ask_stream", boom)
+    ev = events(TestClient(main.app).post("/api/ask", json={"question": "Why did diesel rise?"}).text)
+    assert ev[-1][0] == "error"
+    assert "401" not in ev[-1][1]["message"] and "sk-or" not in ev[-1][1]["message"]
