@@ -26,6 +26,14 @@ Every number is calculated from real EIA data covering January 2021 to December 
 | **Trip & Fleet Lab** | **Fuel 101** |
 | ![Trip & Fleet Lab](docs/screenshots/trip.png) | ![Fuel 101](docs/screenshots/learn.png) |
 
+**Ask FuelPulse (Week 2)**: the chat panel opens beside any page, answers with a citation on every sentence, and shows how it answered.
+
+![Ask FuelPulse panel open on the Overview page with suggested questions](docs/screenshots/ask-open.png)
+
+| A cited answer | How it answered |
+|---|---|
+| <img src="docs/screenshots/ask-answer.png" alt="Answer to why diesel went above $6 in 2022, with citation chips 1, 3, 2 and 5 linking to EIA articles" width="380"> | <img src="docs/screenshots/ask-trace.png" alt="Sources list of four EIA articles and the How I answered trace: understanding 1.9 s, searching 1.4 s, ranking 0.8 s, price lookup 0.2 s, writing 2.5 s, checking 1.3 s, 8.0 s in total" width="380"> |
+
 ## A few things the data shows
 
 - **New England pays about 51¢ a gallon more than the Gulf Coast**, and 69% of that gap is distribution and marketing, not refining.
@@ -68,6 +76,33 @@ npm run dev   # http://localhost:5173, proxies /api to port 8000
 
 API docs are at http://localhost:8000/docs while the backend runs.
 
+### Ask FuelPulse (Week 2)
+
+Click **Ask FuelPulse** in the header on any page to open the chat panel. Answers stream step by step,
+cite every sentence ([1] documents, [D1] FuelPulse's weekly data), and refuse questions the sources
+can't answer.
+
+**Demo mode, no keys:** start the backend with `ASK_MOCK=1` and the panel replays five recorded answers.
+
+```bash
+cd backend && ASK_MOCK=1 .venv/bin/uvicorn main:app --reload --port 8000
+```
+
+**Live mode** needs an OpenRouter key and a Pinecone key. Copy `backend/.env.example` to
+`backend/.env` and fill it in; keys are read only from that file.
+
+> **Run it locally only.** `/api/ask` has no login or rate limit, and every live question spends
+> OpenRouter and Pinecone credits. uvicorn listens on 127.0.0.1 by default; don't expose it
+> publicly (e.g. `--host 0.0.0.0` or a deployment) without adding authentication and rate limiting.
+
+```bash
+cd backend
+.venv/bin/python -m rag.ingest --dry-run --show 3   # clean + chunk the 31 docs, no keys needed
+.venv/bin/python -m rag.ingest                      # embed and load into Pinecone
+.venv/bin/python -m rag.ask "Why did diesel prices spike in 2022?" --trace
+.venv/bin/python -m pytest tests -q
+```
+
 ## Project structure
 
 ```
@@ -75,7 +110,11 @@ backend/
   data/raw/          EIA spreadsheet downloads (.xls)
   data/reference/    approximate state fuel taxes
   data/processed/    Parquet files built by the ETL
-  scripts/           prepare_data.py (ETL)
+  data/docs/         31 EIA and FuelPulse documents for Ask FuelPulse (markdown)
+  data/index/        chunks written by rag.ingest (keyword-search index)
+  scripts/           prepare_data.py (ETL), fetch_docs.py (one-time EIA document fetch)
+  rag/               Ask FuelPulse: ingestion, hybrid retrieval, LangGraph flow (graph.py, nodes/), prompts
+  tests/             pytest suite
   core/              data_loader.py (DuckDB queries), metrics.py (maths)
   main.py            FastAPI app
 frontend/src/
@@ -115,11 +154,11 @@ React, Vite, TypeScript, Tailwind CSS, Recharts, d3-geo, topojson-client, us-atl
 
 ## Roadmap
 
-This is Week 1 of a four-week AI capstone.
+A four-week AI capstone. Weeks 1 and 2 are built.
 
 | Week | Milestone |
 |---|---|
-| 1 | Interactive data app (this repo) |
-| 2 | RAG analyst: answers questions from EIA's written reports, with citations |
+| 1 | Interactive data app ✓ |
+| 2 | Ask FuelPulse: RAG analyst over EIA's written reports, with citations ✓ (see `docs/FuelPulse_Week2_Project_Document.docx`) |
 | 3 | AI agent: uses `data_loader.py` and `metrics.py` as tools |
 | 4 | Evaluation suite: a golden question set graded against the frozen snapshot |
