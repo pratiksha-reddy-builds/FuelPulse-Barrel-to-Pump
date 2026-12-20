@@ -69,8 +69,9 @@ def verify(state: AskState, deps: Deps) -> dict:
 
     problems = citation_problems(answer, len(passages), {b["id"] for b in data})
     problems += [f"the number {n} does not appear in any source" for n in unsupported_numbers(answer, sources, state["question"])]
-    # The LLM claim check is advisory: evaluation showed gpt-4o-mini flagged 8 of 9 answers that a stronger
-    # judge found fully faithful. Only the exact code checks (citations, numbers) trigger a rewrite.
+    # The LLM claim check is advisory: in evaluation, 8 of 9 low-confidence answers were judged fully faithful
+    # by a stronger model, so blocking on this check cost rewrites for little gain. Only the exact code
+    # checks (citations, numbers) trigger a rewrite.
     checked, unsupported, error = llm_claim_check(answer, sources, deps)
     notes = [f"unsupported claim: \"{c.get('claim', '')}\" (adds: {c.get('added') or c.get('reason') or 'not in cited source'})" for c in unsupported]
     if error:

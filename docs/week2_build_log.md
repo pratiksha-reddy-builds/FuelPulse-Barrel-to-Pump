@@ -177,8 +177,10 @@ Failures and dead ends are recorded too. This is the source for the "iterations"
   5 answers at a time); the chunk-size and model comparisons are future work (indexes already loaded).
 - **Full run v2** (35 questions): hit@5 96%, faithfulness 96%, relevance 90%, refusals 97% (only m6),
   numbers 65%, p50 7.0 s, **p95 17.4 s**, 9 low-confidence answers. The judge found 8 of those 9
-  answers fully faithful: the gpt-4o-mini claim check was raising false alarms, and each one cost a
-  4–10 s rewrite and a needless warning. d3 ("which region had the most expensive diesel?") put the
+  answers fully faithful: verification was raising false alarms, each costing a 4–10 s rewrite and a
+  needless warning. (Correction, written after the v3 run: a rewrite could be triggered by the code
+  checks or by the gpt-4o-mini claim check; v3, with code checks only, still had 6, so the LLM check
+  accounted for about 3 of the 9.) d3 ("which region had the most expensive diesel?") put the
   U.S. average under the West Coast's name, because the data lookup only fetched named regions.
 - Two fixes: (1) only the exact code checks (citations, numbers) trigger a rewrite; the LLM claim check
   becomes an advisory note in the trace. (2) Questions naming no region also get every region's price
