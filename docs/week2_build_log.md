@@ -205,3 +205,19 @@ Failures and dead ends are recorded too. This is the source for the "iterations"
   check twice (e.g. a number the model computed that is not in any source), and each rewrite costs
   4–10 s. Streaming in Step 5 shows the first words after ~3 s, which is what the user feels, but the
   target as written is not met.
+
+## 2026-12-20 — Step 5: chat panel
+
+- `POST /api/ask` streams server-sent events: `step` as each graph node finishes, `draft` (the answer
+  text before verification, about 2 s earlier than the verified answer), then `answer` or `error`.
+  `rag.ask_stream()` drives it from LangGraph's `stream(..., stream_mode="values")`. The RAG code is
+  imported lazily, so the Week 1 dashboard still starts with no keys.
+- Demo mode (`ASK_MOCK=1`) replays five answers recorded live (4 answered, 1 refused) for the demo
+  video and for anyone without keys.
+- Frontend: an "Ask FuelPulse" header button opens a slide-in panel: suggested questions, live steps,
+  the draft marked "checking sources…", clickable [n]/[Dn] citations showing the passage with title,
+  section, date and link, a sources list, refusal and low-confidence styles, and a "How I answered"
+  trace with timings and the advisory claim-check notes.
+- Live stream check: first step at 2.9 s, draft at ~6.4 s, verified answer at 8.8 s.
+- Checks: 34 backend tests (3 for the endpoint in demo mode), `tsc` and `npm run build` pass; viewed
+  in the browser by the user in demo mode.

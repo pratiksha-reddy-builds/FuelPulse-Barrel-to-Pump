@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Sidebar, { type ViewKey } from './components/layout/Sidebar'
 import Header from './components/layout/Header'
+import AskPanel from './components/ask/AskPanel'
 import { AppProvider } from './context/AppContext'
 import ExplorerDashboard from './pages/ExplorerDashboard'
 import Fuel101Page from './pages/Fuel101Page'
@@ -16,6 +17,7 @@ const viewFromHash = (): ViewKey => {
 
 export default function App() {
   const [view, setView] = useState<ViewKey>(viewFromHash)
+  const [askOpen, setAskOpen] = useState(false)
 
   // Keep the tab in the URL so views are linkable and survive refresh.
   useEffect(() => {
@@ -23,6 +25,8 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  const closeAsk = useCallback(() => setAskOpen(false), [])
 
   const changeView = (v: ViewKey) => {
     window.location.hash = v
@@ -34,7 +38,7 @@ export default function App() {
       <div className="min-h-screen bg-slate-50">
         <Sidebar active={view} onChange={changeView} />
         <div className="lg:pl-60">
-          <Header view={view} onChange={changeView} />
+          <Header view={view} onChange={changeView} onAsk={() => setAskOpen(true)} />
           <main className="mx-auto max-w-[1400px] p-6 lg:p-8">
             {view === 'overview' && <OverviewPage onNavigate={changeView} />}
             {view === 'explorer' && <ExplorerDashboard />}
@@ -47,6 +51,7 @@ export default function App() {
             endorsed by EIA.
           </footer>
         </div>
+        <AskPanel open={askOpen} onClose={closeAsk} />
       </div>
     </AppProvider>
   )

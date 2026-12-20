@@ -67,6 +67,8 @@ SSL_CERT_FILE=<ca-bundle> .venv/bin/python scripts/fetch_docs.py [--force]
 .venv/bin/python -m rag.ingest --dry-run [--config chunks-200] [--show 3]   # no keys needed
 .venv/bin/python -m rag.ingest [--config <name>] [--rebuild]               # needs backend/.env
 .venv/bin/python -m rag.ask "question" [--trace] [--config <name>]         # needs backend/.env
+ASK_MOCK=1 .venv/bin/uvicorn main:app --reload --port 8000                # chat panel demo, no keys
+.venv/bin/python -m eval.run --config default [--no-judge] [--ids c1 d2]   # evaluation; needs backend/.env
 .venv/bin/python -m pytest tests -q                                        # no network
 ```
 

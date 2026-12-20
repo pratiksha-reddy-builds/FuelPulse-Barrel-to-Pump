@@ -68,9 +68,19 @@ npm run dev   # http://localhost:5173, proxies /api to port 8000
 
 API docs are at http://localhost:8000/docs while the backend runs.
 
-### Ask FuelPulse (Week 2, in progress)
+### Ask FuelPulse (Week 2)
 
-The RAG bot needs an OpenRouter key and a Pinecone key. Copy `backend/.env.example` to
+Click **Ask FuelPulse** in the header on any page to open the chat panel. Answers stream step by step,
+cite every sentence ([1] documents, [D1] FuelPulse's weekly data), and refuse questions the sources
+can't answer.
+
+**Demo mode, no keys:** start the backend with `ASK_MOCK=1` and the panel replays five recorded answers.
+
+```bash
+cd backend && ASK_MOCK=1 .venv/bin/uvicorn main:app --reload --port 8000
+```
+
+**Live mode** needs an OpenRouter key and a Pinecone key. Copy `backend/.env.example` to
 `backend/.env` and fill it in; keys are read only from that file.
 
 ```bash

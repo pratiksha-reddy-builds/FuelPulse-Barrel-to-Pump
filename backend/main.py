@@ -1,9 +1,13 @@
 """FuelPulse API. Run: uvicorn main:app --reload --port 8000"""
 
+import json
+import os
+import time
 from datetime import date
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from core import data_loader, metrics
@@ -112,3 +116,47 @@ def trip_cost(req: TripRequest):
         for row in data_loader.get_price_history(req.fuel_grade)
     ]
     return {"current": current, "compare": compare, "history": history}
+
+
+# --- Ask FuelPulse (Week 2) -------------------------------------------------------------------
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+def _sse(event: str, data) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
+
+
+def _mock_stream(question: str):
+    """ASK_MOCK=1: replay recorded answers (rag/mock_answers.json) with no API keys or credits."""
+    from pathlib import Path
+
+    recorded = json.loads((Path(__file__).parent / "rag" / "mock_answers.json").read_text())
+    words = set(question.lower().split())
+    best = max(recorded, key=lambda r: len(words & set(r["question"].lower().split())))
+    for step in best["steps"]:
+        time.sleep(min(step["ms"], 1500) / 2000)  # replay at roughly half speed, capped
+        yield _sse("step", step)
+        if step["step"] in ("generate", "regenerate"):
+            yield _sse("draft", {"answer": best["result"]["answer"]})
+    yield _sse("answer", {**best["result"], "question": question, "mock": True, "mock_source": best["question"]})
+
+
+def _live_stream(question: str):
+    from rag.ask import ask_stream  # imported lazily so the Week 1 API starts without RAG deps or keys
+
+    try:
+        for kind, payload in ask_stream(question):
+            yield _sse(kind, payload.to_dict() if kind == "answer" else payload)
+    except Exception as e:  # surface failures to the chat panel instead of a dropped connection
+        yield _sse("error", {"message": f"{type(e).__name__}: {e}"[:300]})
+
+
+@app.post("/api/ask")
+def ask(req: AskRequest):
+    """Server-sent events: `step` per graph node as it finishes, `draft` (answer text before verification),
+    then one `answer` (or `error`)."""
+    stream = _mock_stream if os.environ.get("ASK_MOCK") == "1" else _live_stream
+    return StreamingResponse(stream(req.question), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

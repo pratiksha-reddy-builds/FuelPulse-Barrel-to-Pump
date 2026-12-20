@@ -86,10 +86,31 @@ def collect_citations(answer: str, passages: list[dict], data: list[dict]) -> li
 
 
 def ask(question: str, config: RagConfig | str | None = None, deps: Deps | None = None) -> AskResult:
+    result = None
+    for kind, payload in ask_stream(question, config, deps):
+        if kind == "answer":
+            result = payload
+    return result
+
+
+def ask_stream(question: str, config: RagConfig | str | None = None, deps: Deps | None = None):
+    """Yields ("step", trace entry) as each graph node finishes, ("draft", answer text) as soon as an answer
+    is written (before verification), then ("answer", AskResult)."""
     config = CONFIGS[config] if isinstance(config, str) else (config or DEFAULT)
     deps = deps or default_deps(config)
     t0 = time.perf_counter()
-    state = _graph_for(deps).invoke({"question": question.strip(), "trace": []})
+    state, sent = {}, 0
+    for state in _graph_for(deps).stream({"question": question.strip(), "trace": []}, stream_mode="values"):
+        trace = state.get("trace") or []
+        for entry in trace[sent:]:
+            yield "step", entry
+            if entry["step"] in ("generate", "regenerate") and deps.config.verify:
+                yield "draft", {"answer": state.get("answer", "")}
+        sent = len(trace)
+    yield "answer", _result(question, state, config, t0)
+
+
+def _result(question: str, state: dict, config: RagConfig, t0: float) -> AskResult:
     return AskResult(
         question=question,
         answer=state["answer"],
