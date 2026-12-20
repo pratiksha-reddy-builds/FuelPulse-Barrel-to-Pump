@@ -26,6 +26,14 @@ Every number is calculated from real EIA data covering January 2021 to December 
 | **Trip & Fleet Lab** | **Fuel 101** |
 | ![Trip & Fleet Lab](docs/screenshots/trip.png) | ![Fuel 101](docs/screenshots/learn.png) |
 
+**Ask FuelPulse (Week 2)**: the chat panel opens beside any page, answers with a citation on every sentence, and shows how it answered.
+
+![Ask FuelPulse panel open on the Overview page with suggested questions](docs/screenshots/ask-open.png)
+
+| A cited answer | How it answered |
+|---|---|
+| <img src="docs/screenshots/ask-answer.png" alt="Answer to why diesel went above $6 in 2022, with citation chips 1, 3, 2 and 5 linking to EIA articles" width="380"> | <img src="docs/screenshots/ask-trace.png" alt="Sources list of four EIA articles and the How I answered trace: understanding 1.9 s, searching 1.4 s, ranking 0.8 s, price lookup 0.2 s, writing 2.5 s, checking 1.3 s, 8.0 s in total" width="380"> |
+
 ## A few things the data shows
 
 - **New England pays about 51¢ a gallon more than the Gulf Coast**, and 69% of that gap is distribution and marketing, not refining.

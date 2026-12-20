@@ -17,3 +17,6 @@ backend/eval/reports/logs/
 *.key
 *.p12
 *.pfx
+
+# Office lock files (created while a document is open)
+~$*
