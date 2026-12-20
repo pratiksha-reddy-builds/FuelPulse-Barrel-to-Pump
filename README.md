@@ -142,11 +142,11 @@ React, Vite, TypeScript, Tailwind CSS, Recharts, d3-geo, topojson-client, us-atl
 
 ## Roadmap
 
-This is Week 1 of a four-week AI capstone.
+A four-week AI capstone. Weeks 1 and 2 are built.
 
 | Week | Milestone |
 |---|---|
-| 1 | Interactive data app (this repo) |
-| 2 | RAG analyst: answers questions from EIA's written reports, with citations |
+| 1 | Interactive data app ✓ |
+| 2 | Ask FuelPulse: RAG analyst over EIA's written reports, with citations ✓ (see `docs/FuelPulse_Week2_Project_Document.docx`) |
 | 3 | AI agent: uses `data_loader.py` and `metrics.py` as tools |
 | 4 | Evaluation suite: a golden question set graded against the frozen snapshot |

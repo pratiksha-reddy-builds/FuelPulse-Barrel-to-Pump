@@ -11,7 +11,7 @@ A four-week AI capstone built on public U.S. Energy Information Administration (
 | Week | Deliverable | Status |
 |---|---|---|
 | 1 | Interactive data app (React + FastAPI) | Done |
-| 2 | "Ask FuelPulse" RAG bot over EIA documents, with citations | In progress |
+| 2 | "Ask FuelPulse" RAG bot over EIA documents, with citations | Done |
 | 3 | AI agent that uses `core/data_loader.py` and `core/metrics.py` as tools | Planned |
 | 4 | Evaluation suite graded against the frozen data snapshot | Planned |
 
